@@ -1,0 +1,5 @@
+{
+  "version": "0.77.0",
+  "release": "https://github.com/aquasecurity/trivy/releases/tag/v0.77.0",
+  "checksums_sha256": "8bae635124385ea8e63dfbf5308ea30df8de6326a01be38368360b67de65977a"
+}
