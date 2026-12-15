@@ -1,0 +1,48 @@
+name: Hardened vLLM runtime candidate
+on:
+  pull_request:
+  push:
+    branches: [fix/harden-vllm-runtime]
+permissions:
+  contents: read
+jobs:
+  build-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Build candidate
+      run: docker build --pull --platform linux/amd64 -t hardened-vllm:ci -f containers/vllm/Dockerfile .
+    - name: Runtime smoke tests
+      run: bash containers/vllm/smoke.sh hardened-vllm:ci
+    - name: Install verified scanner
+      run: |
+        set -euo pipefail
+        version=$(python -c 'import json;print(json.load(open("release/scanner-lock.json"))["version"])')
+        expected=$(python -c 'import json;print(json.load(open("release/scanner-lock.json"))["checksums_sha256"])')
+        archive="trivy_${version}_Linux-64bit.tar.gz"
+        base="https://github.com/aquasecurity/trivy/releases/download/v${version}"
+        curl -fsSL --retry 3 "$base/trivy_${version}_checksums.txt" -o checksums.txt
+        printf '%s  checksums.txt\n' "$expected" | sha256sum -c -
+        curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+        awk -v name="$archive" '$2==name || $2=="*"name {print}' checksums.txt > selected.sha256
+        test "$(wc -l < selected.sha256)" = 1
+        sha256sum -c selected.sha256
+        tar -xzf "$archive" trivy
+        ./trivy --version
+    - name: Generate evidence and enforce security threshold
+      run: |
+        set -euo pipefail
+        mkdir -p hardened-evidence
+        docker image inspect hardened-vllm:ci > hardened-evidence/image-inspect.json
+        ./trivy image --image-src docker --format cyclonedx --output hardened-evidence/runtime.sbom.json hardened-vllm:ci
+        python -c 'import json; d=json.load(open("hardened-evidence/runtime.sbom.json")); assert d["bomFormat"]=="CycloneDX" and d.get("components")'
+        ./trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json --output hardened-evidence/runtime.vulnerabilities.json hardened-vllm:ci
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: hardened-runtime-evidence
+        path: hardened-evidence/
+        if-no-files-found: error
