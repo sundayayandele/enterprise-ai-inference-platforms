@@ -12,7 +12,10 @@ test -n "$py"
 echo "Selected vLLM interpreter: $py"
 # Avoid PEP 668 overrides. Use existing pip or uv explicitly against this interpreter.
 mkdir -p /opt/runtime-python /opt/runtime-evidence
-ln -s "$py" /opt/runtime-python/python
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$py" > /opt/runtime-python/python
+chmod 0755 /opt/runtime-python/python
+# A wrapper preserves the original interpreter location and virtualenv discovery.
+/opt/runtime-python/python -c 'import importlib.metadata as m; assert m.version("vllm") == "0.32.0"'
 if "$py" -m pip --version >/dev/null 2>&1; then
   "$py" -m pip install --no-cache-dir --upgrade -r /tmp/requirements-security.txt
   "$py" -m pip check
