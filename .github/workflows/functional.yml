@@ -12,7 +12,7 @@ jobs:
     - run: python -m unittest discover -s tests
     - run: python -m compileall -q benchmarks tests
     - run: bash -n kubernetes/kinference/install.sh
-    - uses: azure/setup-helm@b9e51907a09c216f16ebe8536097933489208112
+    - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e
       with:
         version: v3.17.3
     - run: |
