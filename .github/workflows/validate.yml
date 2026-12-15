@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: python -m unittest discover -s tests
       - run: python -m compileall -q benchmarks tests
       - run: |
@@ -23,3 +25,9 @@ jobs:
           version: '1.0.0'
       - run: opa test policies/opa -v
       - run: kubectl kustomize kubernetes/base > /tmp/rendered.yaml
+      - run: |
+          grep -q 'replicas: 0' /tmp/rendered.yaml
+          grep -q 'VLLM_API_KEY' /tmp/rendered.yaml
+          grep -q 'kind: NetworkPolicy' /tmp/rendered.yaml
+          test -s LICENSE
+

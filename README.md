@@ -23,3 +23,9 @@ Private-by-default vLLM lab; Kinference evaluation only. The policy evaluator is
 
 ## Local checks
 Run `python -m unittest discover -s tests` and `opa test policies/opa`. GPU and router integration require a separate test environment.
+
+## License
+Apache-2.0; model weights and external dependencies retain their own licenses.
+
+## Review status
+See [foundation review](docs/foundation-review.md). The diagrams describe a target architecture, not implemented controls.

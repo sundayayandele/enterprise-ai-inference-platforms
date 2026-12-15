@@ -1,8 +1,10 @@
 flowchart TD
-  N0["Verified tenant"]
-  N1["Tenant policy"]
-  N2["Dedicated network"]
-  N3["Dedicated GPU pool"]
+  N0["Verified identity"]
+  N1["Server-side tenant policy"]
+  N2["Finance dedicated pool"]
+  N3["Other tenant pool"]
+  N4["Denied cross-tenant access"]
   N0 --> N1
   N1 --> N2
-  N2 --> N3
+  N1 --> N3
+  N1 --> N4

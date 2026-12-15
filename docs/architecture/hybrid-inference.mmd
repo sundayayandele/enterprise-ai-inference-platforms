@@ -1,8 +1,10 @@
 flowchart TD
   N0["Authenticated request"]
-  N1["Policy decision"]
+  N1["Classify and authorize"]
   N2["Private pool"]
-  N3["Approved external adapter"]
+  N3["External adapter (disabled)"]
+  N4["Reject if no approved route"]
   N0 --> N1
   N1 --> N2
-  N1 --> N3
+  N1 -.-> N3
+  N1 --> N4

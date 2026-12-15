@@ -4,7 +4,7 @@ metadata:
   name: vllm
   namespace: inference-lab
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels: {app: vllm}
   template:
@@ -12,10 +12,15 @@ spec:
       labels: {app: vllm}
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       containers:
         - name: vllm
           image: vllm/vllm-openai@sha256:IMAGE_DIGEST
-          args: ["--model", "/models/MODEL_PATH", "--served-model-name", "enterprise-general", "--max-model-len", "2048"]
+          args: ["--host", "0.0.0.0", "--port", "8000", "--model", "/models/MODEL_PATH", "--served-model-name", "enterprise-general", "--max-model-len", "2048"]
+          env:
+            - name: VLLM_API_KEY
+              valueFrom:
+                secretKeyRef: {name: vllm-lab-auth, key: api-key}
           ports:
             - containerPort: 8000
           resources:

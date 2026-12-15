@@ -1,2 +1,4 @@
 # Benchmark
 Use only synthetic prompts and approved endpoints. Run python benchmarks/load.py --url http://127.0.0.1:8000/v1/chat/completions --model enterprise-general --requests 50 --concurrency 4. Set INFERENCE_API_KEY if needed. Reports non-streaming end-to-end latency and output throughput, not TTFT. Compare identical model, prompt, generation settings, warmup and hardware. Repeat multiple runs; no GPU measurements claimed.
+
+Use --warmup 5 and --workload unique or shared-prefix; record model digest, hardware, runtime version, prompt corpus and max tokens. The unique case only varies a short prefix; it is not representative of realistic long prompts. HTTPS required except loopback, redirects disabled, proxy environment ignored. Missing usage or choices counts as failure. Latencies cover successful non-streaming requests only and omit client queue time. No TTFT, TPOT or SLO-goodput claims. Run multiple repetitions and retain JSON outputs.
