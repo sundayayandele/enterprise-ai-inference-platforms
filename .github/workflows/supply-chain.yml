@@ -4,32 +4,33 @@ permissions:
   contents: read
 jobs:
   scan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       with:
         persist-credentials: false
-    - id: image
-      run: |
+    - run: |
+        set -euo pipefail
+        version=0.65.0
+        archive="trivy_${version}_Linux-64bit.tar.gz"
+        base="https://github.com/aquasecurity/trivy/releases/download/v${version}"
+        curl --fail --location --retry 3 "$base/$archive" -o "$archive"
+        curl --fail --location --retry 3 "$base/trivy_${version}_checksums.txt" -o checksums.txt
+        grep -E "^[a-f0-9]{64} [ *]$archive$" checksums.txt > selected.sha256
+        sha256sum --check selected.sha256
+        tar -xzf "$archive" trivy
+        ./trivy --version
+    - run: |
+        set -euo pipefail
         image=$(cat release/vllm-candidate.txt)
         [[ "$image" =~ ^docker\.io/vllm/vllm-openai@sha256:[a-f0-9]{64}$ ]]
-        echo "image=$image" >> "$GITHUB_OUTPUT"
-    - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
-      with:
-        image-ref: ${{ steps.image.outputs.image }}
-        format: cyclonedx
-        output: vllm.sbom.json
-        exit-code: '0'
-    - run: test -s vllm.sbom.json
+        ./trivy image --image-src remote --format cyclonedx --output vllm.sbom.json "$image"
+        python -c 'import json; d=json.load(open("vllm.sbom.json")); assert d["bomFormat"]=="CycloneDX" and d["components"]'
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
         name: vllm-sbom
         path: vllm.sbom.json
         if-no-files-found: error
-    - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
-      with:
-        image-ref: ${{ steps.image.outputs.image }}
-        severity: HIGH,CRITICAL
-        exit-code: '1'
-        ignore-unfixed: false
-        format: table
+    - run: |
+        set -euo pipefail
+        ./trivy image --image-src remote --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$(cat release/vllm-candidate.txt)"
