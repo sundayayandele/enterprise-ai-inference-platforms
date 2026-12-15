@@ -7,3 +7,5 @@ Upstream references: https://kinference.buoyant.io/docs/getting-started/ and htt
 5. Rollback with helm rollback or scale zero. Delete route first; retain shared CRDs and PVCs.
 ## Verification
 Static CI renders Helm, checks YAML, runs mock endpoint and existing policy tests. Manual image scan blocks HIGH/CRITICAL when invoked; not a mandatory PR gate until approved digest is selected. No live CRD schema validation or GPU results claimed. GPU gates: actual model load, cache events/replay, routing, auth, worker failure, latency and throughput. No external inference.
+
+The candidate digest is in release/vllm-candidate.txt; do not treat as approved until registry scan passes. Apply the admission guard before any gateway attempt in the isolated lab; upstream controller internal provisioning is not yet verified. See docs/functional-review.md.

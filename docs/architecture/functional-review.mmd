@@ -1,0 +1,7 @@
+flowchart TD
+  A[Authorized lab client] --> B[Internal gateway: pending verification]
+  B -. picker gRPC .-> C[Kinference alpha.8]
+  B --> D[vLLM candidate worker]
+  D -. metrics and KV events .-> C
+  E[Admission policy] --> F[Reject LoadBalancer or NodePort]
+  G[Digest scan and SBOM] --> H[Manual deployment gate]
