@@ -1,0 +1,10 @@
+flowchart TD
+  N0["Pull request"]
+  N1["CI validation"]
+  N2["Manual approval"]
+  N3["GitOps reconciliation"]
+  N4["Runtime verification"]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4

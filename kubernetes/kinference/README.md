@@ -1,0 +1,2 @@
+# Kinference evaluation gate
+Do not apply speculative CRDs. Obtain upstream release and verify signature, installation procedure, CRD schemas, supported vLLM versions and routing behavior. Run kubectl api-resources and kubectl explain against installed CRDs before authoring resources. Compare with direct vLLM and llm-d. Keep restricted data out of the lab. No native Kinference manifests are claimed here.
