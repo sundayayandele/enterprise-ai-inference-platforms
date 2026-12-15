@@ -1,0 +1,35 @@
+name: Blocking candidate supply chain
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - id: image
+      run: |
+        image=$(cat release/vllm-candidate.txt)
+        [[ "$image" =~ ^docker\.io/vllm/vllm-openai@sha256:[a-f0-9]{64}$ ]]
+        echo "image=$image" >> "$GITHUB_OUTPUT"
+    - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
+      with:
+        image-ref: ${{ steps.image.outputs.image }}
+        format: cyclonedx
+        output: vllm.sbom.json
+        exit-code: '0'
+    - run: test -s vllm.sbom.json
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: vllm-sbom
+        path: vllm.sbom.json
+        if-no-files-found: error
+    - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
+      with:
+        image-ref: ${{ steps.image.outputs.image }}
+        severity: HIGH,CRITICAL
+        exit-code: '1'
+        ignore-unfixed: false
+        format: table

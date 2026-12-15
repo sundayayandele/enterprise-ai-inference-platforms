@@ -32,3 +32,5 @@ See [foundation review](docs/foundation-review.md). The diagrams describe a targ
 
 ## Functional candidate
 See [integration guide](docs/functional-inference.md). Helm chart, native worker/pool examples, mock tests and manual blocking scan are included. Actual GPU, gateway and release tuple validation remain mandatory.
+
+See [independent functional review](docs/functional-review.md) and [internal exposure ADR](docs/adr/016.md).

@@ -89,6 +89,12 @@ spec:
     - {port: 8000}
     - {port: 5557}
     - {port: 5558}
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: {{ .Values.router.gatewayNamespace | quote }}
+    ports:
+    - {port: 8000}
   {{- else }}
   ingress: []
   {{- end }}

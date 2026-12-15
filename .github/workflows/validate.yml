@@ -6,7 +6,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - run: python -m unittest discover -s tests
@@ -20,7 +20,7 @@ jobs:
           for p in pathlib.Path('policies/inference').glob('*.json'):
               json.loads(p.read_text())
           PY
-      - uses: open-policy-agent/setup-opa@v2
+      - uses: open-policy-agent/setup-opa@34a30e8a924d1b03ce2cf7abe97250bbb1f332b5
         with:
           version: '1.0.0'
       - run: opa test policies/opa -v

@@ -1,7 +1,8 @@
 replicas: 0
-image: ""
+image: "docker.io/vllm/vllm-openai@sha256:2a7cde230b59f3ce6cab33dd245ba6bee41aa87b38c9fe84f966ff24016813ce"
 modelPath: /models/approved
 modelName: enterprise-general
 router:
   enabled: false
   controllerNamespace: kinference-system
+  gatewayNamespace: inference-lab
