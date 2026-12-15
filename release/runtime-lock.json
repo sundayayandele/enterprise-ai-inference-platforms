@@ -4,23 +4,31 @@
   "images": [
     {
       "name": "vllm",
-      "image": "docker.io/vllm/vllm-openai@sha256:2a7cde230b59f3ce6cab33dd245ba6bee41aa87b38c9fe84f966ff24016813ce",
-      "status": "candidate"
+      "image": "docker.io/vllm/vllm-openai@sha256:6ee133356d49ed24cee03dd0cda3d3980279a11c107ce3e752c89e76540f41c9",
+      "status": "candidate",
+      "version": "0.32.0",
+      "source": "https://hub.docker.com/layers/vllm/vllm-openai/v0.32.0/images/sha256-6ee133356d49ed24cee03dd0cda3d3980279a11c107ce3e752c89e76540f41c9"
     },
     {
       "name": "kinference",
       "image": null,
-      "status": "unresolved"
+      "status": "unresolved",
+      "repository": "cr.kinference.ai/kinference-ai/kinference",
+      "source_tag": "v0.1.0-alpha.8"
     },
     {
       "name": "gateway-cp",
       "image": null,
-      "status": "unresolved"
+      "status": "unresolved",
+      "repository": "cr.kinference.ai/buoyantio/gateway-cp",
+      "source_tag": "v0.1.0-alpha.6"
     },
     {
       "name": "gatewayd",
       "image": null,
-      "status": "unresolved"
+      "status": "unresolved",
+      "repository": "cr.kinference.ai/buoyantio/gatewayd",
+      "source_tag": "v0.1.0-alpha.6"
     }
   ],
   "charts": {

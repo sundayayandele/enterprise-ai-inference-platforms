@@ -33,6 +33,9 @@ def main():
     args = parser.parse_args()
     lock = json.loads(Path("release/runtime-lock.json").read_text())
     rows = validate(lock, Path("release/vllm-candidate.txt").read_text().strip(), args.complete)
+    rejected = {row["image"] for row in json.loads(Path("release/rejected-images.json").read_text())}
+    if any(row["image"] in rejected for row in rows):
+        raise ValueError("rejected image present in runtime inventory")
     for row in rows:
         if row["image"]:
             print(row["name"], row["image"])
