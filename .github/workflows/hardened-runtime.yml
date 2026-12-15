@@ -2,7 +2,7 @@ name: Hardened vLLM runtime candidate
 on:
   pull_request:
   push:
-    branches: [fix/harden-vllm-runtime]
+    branches: [fix/harden-vllm-runtime, fix/nonroot-runtime-locking]
 permissions:
   contents: read
 jobs:
@@ -14,9 +14,18 @@ jobs:
       with:
         persist-credentials: false
     - name: Build candidate
-      run: docker build --pull --platform linux/amd64 -t hardened-vllm:ci -f containers/vllm/Dockerfile .
+      run: |
+        set -euo pipefail
+        mkdir -p hardened-evidence
+        docker build --pull --platform linux/amd64 -t hardened-vllm:ci -f containers/vllm/Dockerfile . 2>&1 | tee hardened-evidence/build.log
+        id=$(docker create hardened-vllm:ci)
+        docker cp "$id:/opt/runtime-evidence/." hardened-evidence/
+        docker rm "$id"
+        docker image inspect hardened-vllm:ci > hardened-evidence/image-inspect.json
     - name: Runtime smoke tests
-      run: bash containers/vllm/smoke.sh hardened-vllm:ci
+      run: |
+        set -euo pipefail
+        bash containers/vllm/smoke.sh hardened-vllm:ci 2>&1 | tee hardened-evidence/smoke.log
     - name: Install verified scanner
       run: |
         set -euo pipefail
