@@ -29,3 +29,6 @@ Apache-2.0; model weights and external dependencies retain their own licenses.
 
 ## Review status
 See [foundation review](docs/foundation-review.md). The diagrams describe a target architecture, not implemented controls.
+
+## Functional candidate
+See [integration guide](docs/functional-inference.md). Helm chart, native worker/pool examples, mock tests and manual blocking scan are included. Actual GPU, gateway and release tuple validation remain mandatory.

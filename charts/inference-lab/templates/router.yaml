@@ -1,0 +1,21 @@
+{{- if .Values.router.enabled }}
+apiVersion: kinference.buoyant.io/v1alpha1
+kind: InferenceWorkerSet
+metadata:
+  name: inference-worker
+spec:
+  profile: default
+  kvBlockSize: 16
+  serviceRef: {name: inference-worker, port: http}
+  kvEvents: {port: kv-pub}
+  models:
+  - name: {{ .Values.modelName | quote }}
+---
+apiVersion: kinference.buoyant.io/v1alpha1
+kind: InferencePool
+metadata:
+  name: private-pool
+spec:
+  destinations:
+  - {kind: InferenceWorkerSet, name: inference-worker}
+{{- end }}

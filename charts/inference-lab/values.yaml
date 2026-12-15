@@ -1,0 +1,7 @@
+replicas: 0
+image: ""
+modelPath: /models/approved
+modelName: enterprise-general
+router:
+  enabled: false
+  controllerNamespace: kinference-system
