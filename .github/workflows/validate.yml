@@ -1,0 +1,25 @@
+name: Validate foundation
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests
+      - run: python -m compileall -q benchmarks tests
+      - run: |
+          python - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          for p in pathlib.Path('docs/architecture').glob('*.svg'):
+              ET.parse(p)
+              assert p.with_suffix('.mmd').exists()
+          for p in pathlib.Path('policies/inference').glob('*.json'):
+              json.loads(p.read_text())
+          PY
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: '1.0.0'
+      - run: opa test policies/opa -v
+      - run: kubectl kustomize kubernetes/base > /tmp/rendered.yaml

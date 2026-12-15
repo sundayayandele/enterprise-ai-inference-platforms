@@ -1,0 +1,12 @@
+{
+  "tenant": "finance",
+  "allowed_models": [
+    "enterprise-general",
+    "enterprise-finance"
+  ],
+  "allowed_destinations": [
+    "private"
+  ],
+  "cloud_fallback": false,
+  "failure_mode": "deny"
+}

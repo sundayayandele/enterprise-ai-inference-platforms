@@ -1,0 +1,2 @@
+# Benchmark
+Use only synthetic prompts and approved endpoints. Run python benchmarks/load.py --url http://127.0.0.1:8000/v1/chat/completions --model enterprise-general --requests 50 --concurrency 4. Set INFERENCE_API_KEY if needed. Reports non-streaming end-to-end latency and output throughput, not TTFT. Compare identical model, prompt, generation settings, warmup and hardware. Repeat multiple runs; no GPU measurements claimed.

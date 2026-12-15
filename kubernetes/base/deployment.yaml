@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: inference-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vllm}
+  template:
+    metadata:
+      labels: {app: vllm}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai@sha256:IMAGE_DIGEST
+          args: ["--model", "/models/MODEL_PATH", "--served-model-name", "enterprise-general", "--max-model-len", "2048"]
+          ports:
+            - containerPort: 8000
+          resources:
+            requests: {cpu: "2", memory: 8Gi}
+            limits: {nvidia.com/gpu: "1", memory: 16Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            failureThreshold: 120
+            periodSeconds: 10
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: model-data}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}
