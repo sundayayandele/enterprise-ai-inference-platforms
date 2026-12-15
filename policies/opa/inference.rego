@@ -7,4 +7,5 @@ allow if {
   input.classification in {"confidential", "restricted", "internal", "public"}
   input.model in {"enterprise-general", "enterprise-finance"}
   input.destination == "private"
+  input.pool_tenant == input.tenant
 }

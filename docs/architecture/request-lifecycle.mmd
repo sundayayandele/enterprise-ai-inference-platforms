@@ -1,12 +1,16 @@
 flowchart TD
   N0["Request"]
-  N1["Authenticate"]
-  N2["Authorize and classify"]
-  N3["Quota check"]
-  N4["Approved inference"]
-  N5["Audit"]
+  N1["Verify identity"]
+  N2["Authorize model and pool"]
+  N3["Check quota / classification"]
+  N4["Approved private inference"]
+  N5["Return and audit"]
+  N6["Reject and audit"]
   N0 --> N1
   N1 --> N2
   N2 --> N3
   N3 --> N4
   N4 --> N5
+  N1 --> N6
+  N2 --> N6
+  N3 --> N6

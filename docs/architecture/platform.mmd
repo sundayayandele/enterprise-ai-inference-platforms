@@ -1,10 +1,14 @@
 flowchart TD
   N0["Applications"]
-  N1["Identity gateway"]
-  N2["Policy enforcement"]
-  N3["Inference router"]
-  N4["Private vLLM"]
+  N1["Identity gateway (planned)"]
+  N2["OPA enforcement (planned)"]
+  N3["Kinference + proxy (planned)"]
+  N4["Private vLLM lab"]
+  N5["Deny / audit"]
+  N6["Telemetry (planned)"]
   N0 --> N1
   N1 --> N2
   N2 --> N3
   N3 --> N4
+  N2 --> N5
+  N4 --> N6
