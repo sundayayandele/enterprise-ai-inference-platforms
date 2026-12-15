@@ -1,0 +1,94 @@
+{{- if not (regexMatch "^.+@sha256:[a-f0-9]{64}$" .Values.image) }}
+{{- fail "immutable image digest required" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-worker
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: inference-worker}
+  template:
+    metadata:
+      labels: {app: inference-worker}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+      - name: vllm
+        image: {{ .Values.image | quote }}
+        args:
+        - --model
+        - {{ .Values.modelPath | quote }}
+        - --served-model-name
+        - {{ .Values.modelName | quote }}
+        - --host=0.0.0.0
+        - --port=8000
+        - --block-size=16
+        - --enable-prompt-tokens-details
+        - '--kv-events-config={"enable_kv_cache_events":true,"publisher":"zmq","endpoint":"tcp://*:5557","replay_endpoint":"tcp://*:5558","topic":"kv@"}'
+        env:
+        - name: VLLM_API_KEY
+          valueFrom:
+            secretKeyRef: {name: vllm-lab-auth, key: api-key}
+        ports:
+        - {name: http, containerPort: 8000}
+        - {name: kv-pub, containerPort: 5557}
+        - {name: kv-replay, containerPort: 5558}
+        resources:
+          requests: {cpu: "2", memory: 8Gi}
+          limits: {nvidia.com/gpu: "1", memory: 16Gi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: {drop: ["ALL"]}
+          seccompProfile: {type: RuntimeDefault}
+        startupProbe:
+          httpGet: {path: /health, port: http}
+          failureThreshold: 120
+          periodSeconds: 10
+        readinessProbe:
+          httpGet: {path: /health, port: http}
+        volumeMounts:
+        - {name: models, mountPath: /models, readOnly: true}
+        - {name: shm, mountPath: /dev/shm}
+      volumes:
+      - name: models
+        persistentVolumeClaim: {claimName: model-data}
+      - name: shm
+        emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-worker
+spec:
+  type: ClusterIP
+  selector: {app: inference-worker}
+  ports:
+  - {name: http, port: 8000}
+  - {name: kv-pub, port: 5557}
+  - {name: kv-replay, port: 5558}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: inference-worker
+spec:
+  podSelector:
+    matchLabels: {app: inference-worker}
+  policyTypes: [Ingress, Egress]
+  egress: []
+  {{- if .Values.router.enabled }}
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: {{ .Values.router.controllerNamespace | quote }}
+    ports:
+    - {port: 8000}
+    - {port: 5557}
+    - {port: 5558}
+  {{- else }}
+  ingress: []
+  {{- end }}

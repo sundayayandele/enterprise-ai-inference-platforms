@@ -1,0 +1,25 @@
+name: Blocking approved image scan
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Immutable approved image digest
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+    - env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        [[ "$IMAGE" =~ ^[a-zA-Z0-9._:/-]+@sha256:[a-f0-9]{64}$ ]]
+    - uses: aquasecurity/trivy-action@0.30.0
+      with:
+        image-ref: ${{ inputs.image }}
+        severity: HIGH,CRITICAL
+        exit-code: '1'
+        ignore-unfixed: false
+        format: table

@@ -1,0 +1,37 @@
+name: Functional static and mock checks
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - run: python -m unittest discover -s tests
+    - run: python -m compileall -q benchmarks tests
+    - run: bash -n kubernetes/kinference/install.sh
+    - uses: azure/setup-helm@v4
+      with:
+        version: v3.17.3
+    - run: |
+        image="example.invalid/vllm@sha256:$(printf '%064d' 0)"
+        helm lint charts/inference-lab --set-string image="$image"
+        helm template lab charts/inference-lab --set-string image="$image" > /tmp/direct.yaml
+        helm template lab charts/inference-lab --set-string image="$image" --set router.enabled=true > /tmp/router.yaml
+        grep -q 'kind: InferenceWorkerSet' /tmp/router.yaml
+        grep -q 'kind: InferencePool' /tmp/router.yaml
+        if helm template lab charts/inference-lab --set image=vllm:latest; then exit 1; fi
+    - run: |
+        python -m pip install PyYAML==6.0.2
+        python - <<'PY'
+        import yaml
+        for path in ['/tmp/direct.yaml','/tmp/router.yaml']:
+            docs=list(yaml.safe_load_all(open(path)))
+            assert all(d and d.get('apiVersion') and d.get('kind') for d in docs)
+            dep=next(d for d in docs if d['kind']=='Deployment')
+            assert dep['spec']['replicas']==0
+            net=next(d for d in docs if d['kind']=='NetworkPolicy')
+            assert net['spec']['egress']==[]
+        PY
