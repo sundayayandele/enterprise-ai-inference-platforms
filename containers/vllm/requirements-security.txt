@@ -1,0 +1,4 @@
+# Candidate security floors; exact versions selected from previous scan, validate fresh report.
+certifi==2026.10.18
+msgpack==1.2.3
+urllib3==2.8.0
