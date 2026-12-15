@@ -5,32 +5,46 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       with:
         persist-credentials: false
     - run: |
         set -euo pipefail
-        version=0.65.0
+        version=$(python -c 'import json;print(json.load(open("release/scanner-lock.json"))["version"])')
+        expected=$(python -c 'import json;print(json.load(open("release/scanner-lock.json"))["checksums_sha256"])')
         archive="trivy_${version}_Linux-64bit.tar.gz"
         base="https://github.com/aquasecurity/trivy/releases/download/v${version}"
-        curl --fail --location --retry 3 "$base/$archive" -o "$archive"
         curl --fail --location --retry 3 "$base/trivy_${version}_checksums.txt" -o checksums.txt
-        grep -E "^[a-f0-9]{64} [ *]$archive$" checksums.txt > selected.sha256
+        printf '%s  checksums.txt\n' "$expected" | sha256sum -c -
+        curl --fail --location --retry 3 "$base/$archive" -o "$archive"
+        awk -v name="$archive" '$2==name || $2=="*"name {print}' checksums.txt > selected.sha256
+        test "$(wc -l < selected.sha256)" = 1
         sha256sum --check selected.sha256
         tar -xzf "$archive" trivy
         ./trivy --version
     - run: |
         set -euo pipefail
-        image=$(cat release/vllm-candidate.txt)
-        [[ "$image" =~ ^docker\.io/vllm/vllm-openai@sha256:[a-f0-9]{64}$ ]]
-        ./trivy image --image-src remote --format cyclonedx --output vllm.sbom.json "$image"
-        python -c 'import json; d=json.load(open("vllm.sbom.json")); assert d["bomFormat"]=="CycloneDX" and d["components"]'
+        python scripts/release_gate.py > /tmp/images
+        mkdir -p evidence
+        failed=0
+        while read -r name image; do
+          ./trivy image --platform linux/amd64 --image-src remote --format cyclonedx --output "evidence/$name.sbom.json" "$image" || { failed=1; continue; }
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["bomFormat"]=="CycloneDX" and d.get("components")' "evidence/$name.sbom.json" || failed=1
+          ./trivy image --platform linux/amd64 --image-src remote --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json --output "evidence/$name.vulnerabilities.json" "$image" || failed=1
+        done < /tmp/images
+        exit "$failed"
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
       with:
-        name: vllm-sbom
-        path: vllm.sbom.json
+        name: runtime-security-evidence
+        path: evidence/
         if-no-files-found: error
-    - run: |
-        set -euo pipefail
-        ./trivy image --image-src remote --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$(cat release/vllm-candidate.txt)"
+  release-inventory:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - run: python scripts/release_gate.py --complete

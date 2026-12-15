@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "platform": "linux/amd64",
+  "images": [
+    {
+      "name": "vllm",
+      "image": "docker.io/vllm/vllm-openai@sha256:2a7cde230b59f3ce6cab33dd245ba6bee41aa87b38c9fe84f966ff24016813ce",
+      "status": "candidate"
+    },
+    {
+      "name": "kinference",
+      "image": null,
+      "status": "unresolved"
+    },
+    {
+      "name": "gateway-cp",
+      "image": null,
+      "status": "unresolved"
+    },
+    {
+      "name": "gatewayd",
+      "image": null,
+      "status": "unresolved"
+    }
+  ],
+  "charts": {
+    "kinference": "0.1.0-alpha.8",
+    "kinference-crds": "0.1.0-alpha.8",
+    "gateway": null,
+    "gateway-crds": null
+  },
+  "gateway_api": "1.5.1"
+}
