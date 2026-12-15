@@ -14,14 +14,19 @@ jobs:
         image=$(cat release/vllm-candidate.txt)
         [[ "$image" =~ ^docker\.io/vllm/vllm-openai@sha256:[a-f0-9]{64}$ ]]
         echo "image=$image" >> "$GITHUB_OUTPUT"
-    - uses: aquasecurity/trivy-action@6c175e9c4083a92bbca2f9724c8a5e33bc2d97a5
+    - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
       with:
         image-ref: ${{ steps.image.outputs.image }}
         format: cyclonedx
         output: vllm.sbom.json
         exit-code: '0'
     - run: test -s vllm.sbom.json
-    - uses: aquasecurity/trivy-action@6c175e9c4083a92bbca2f9724c8a5e33bc2d97a5
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: vllm-sbom
+        path: vllm.sbom.json
+        if-no-files-found: error
+    - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
       with:
         image-ref: ${{ steps.image.outputs.image }}
         severity: HIGH,CRITICAL
