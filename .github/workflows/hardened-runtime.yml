@@ -2,7 +2,7 @@ name: Hardened vLLM runtime candidate
 on:
   pull_request:
   push:
-    branches: [fix/harden-vllm-runtime, fix/nonroot-runtime-locking]
+    branches: [main, 'fix/**']
 permissions:
   contents: read
 jobs:
@@ -23,10 +23,12 @@ jobs:
         docker rm "$id"
         docker image inspect hardened-vllm:ci > hardened-evidence/image-inspect.json
     - name: Runtime smoke tests
+      id: smoke
       run: |
         set -euo pipefail
         bash containers/vllm/smoke.sh hardened-vllm:ci 2>&1 | tee hardened-evidence/smoke.log
     - name: Install verified scanner
+      if: always() && !cancelled()
       run: |
         set -euo pipefail
         version=$(python -c 'import json;print(json.load(open("release/scanner-lock.json"))["version"])')
@@ -42,6 +44,7 @@ jobs:
         tar -xzf "$archive" trivy
         ./trivy --version
     - name: Generate evidence and enforce security threshold
+      if: always() && !cancelled()
       run: |
         set -euo pipefail
         mkdir -p hardened-evidence

@@ -10,4 +10,6 @@ ENV HOME=/home/inference XDG_CACHE_HOME=/home/inference/.cache HF_HOME=/home/inf
 ENV PATH=/opt/runtime-python:$PATH
 WORKDIR /home/inference
 USER 10001:10001
-RUN python -c "import vllm, torch, triton; assert vllm.__version__.startswith('0.32.0')"
+RUN python -c "import vllm, torch, triton; assert vllm.__version__ == '0.32.0'"
+
+ENTRYPOINT ["/opt/runtime-python/python", "-m", "vllm.entrypoints.openai.api_server"]
