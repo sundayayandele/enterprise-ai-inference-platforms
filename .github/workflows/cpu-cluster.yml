@@ -12,7 +12,7 @@ jobs:
     - uses: helm/kind-action@a1b0e391336a6ee6713a0583f8c6240d70863de3
       with:
         cluster_name: inference-ci
-    - uses: azure/setup-helm@b9e51907a09c216f16ebe8536097933489208112
+    - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e
       with:
         version: v3.17.3
     - run: bash tests/cluster/validate.sh
