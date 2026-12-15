@@ -1,5 +1,5 @@
 apiVersion: v2
 name: inference-lab
 version: 0.1.0
-appVersion: '0.28.0'
+appVersion: '0.32.0'
 type: application

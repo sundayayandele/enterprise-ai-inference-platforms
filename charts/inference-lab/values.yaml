@@ -1,5 +1,5 @@
 replicas: 0
-image: "docker.io/vllm/vllm-openai@sha256:2a7cde230b59f3ce6cab33dd245ba6bee41aa87b38c9fe84f966ff24016813ce"
+image: "docker.io/vllm/vllm-openai@sha256:6ee133356d49ed24cee03dd0cda3d3980279a11c107ce3e752c89e76540f41c9"
 modelPath: /models/approved
 modelName: enterprise-general
 router:

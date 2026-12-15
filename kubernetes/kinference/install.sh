@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Stop before mutating a cluster when the release inventory is incomplete.
+python3 scripts/release_gate.py --complete >/dev/null
+# This installer is not an approved deployment path until chart/image binding
+# and native Gateway integration are verified.
+echo 'Gateway deployment blocked pending verified chart-to-image binding and internal-only integration' >&2
+exit 1
 : "${GATEWAY_CHART_VERSION:?Set verified gateway chart version}"
 : "${GATEWAY_CRDS_VERSION:?Set verified gateway CRD chart version}"
 : "${LAB_CONTEXT:?Set isolated Kubernetes context}"
