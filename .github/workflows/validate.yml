@@ -20,7 +20,7 @@ jobs:
           for p in pathlib.Path('policies/inference').glob('*.json'):
               json.loads(p.read_text())
           PY
-      - uses: open-policy-agent/setup-opa@34a30e8a924d1b03ce2cf7abe97250bbb1f332b5
+      - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1
         with:
           version: '1.0.0'
       - run: opa test policies/opa -v
